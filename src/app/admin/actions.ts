@@ -31,8 +31,8 @@ async function requireVolunteerOrSuperAdmin() {
 
 export async function logout() {
   const cookieStore = await cookies();
-  cookieStore.set('session', '', { expires: new Date(0) });
-  cookieStore.set('sudo_token', '', { expires: new Date(0) });
+  cookieStore.set('session', '', { expires: new Date(0), path: '/' });
+  cookieStore.set('sudo_token', '', { expires: new Date(0), path: '/' });
   redirect('/login');
 }
 
@@ -58,10 +58,17 @@ async function checkIdempotency(phone: string): Promise<boolean> {
   return !!recentDonor;
 }
 
-// Sequential Reference Generation
+// Sequential Reference Generation (safe against gaps & non-numeric refs)
 async function generateDonorRefId() {
-  const count = await prisma.donor.count();
-  return `KB-${(count + 1).toString().padStart(3, '0')}`;
+  const donors = await prisma.donor.findMany({
+    select: { donorRefId: true },
+    where: { donorRefId: { startsWith: 'KB-' } },
+  });
+  const maxNumber = donors.reduce((max, d) => {
+    const num = d.donorRefId ? parseInt(d.donorRefId.replace('KB-', ''), 10) : 0;
+    return !isNaN(num) && num > max ? num : max;
+  }, 0);
+  return `KB-${(maxNumber + 1).toString().padStart(3, '0')}`;
 }
 
 // ADD DONOR

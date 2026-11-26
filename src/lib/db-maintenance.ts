@@ -18,8 +18,10 @@ export async function pruneOldLogs() {
 
 export async function runMaintenance() {
   try {
+    // Heartbeat query to keep Supabase PostgreSQL active on Free Tier
+    await prisma.$queryRaw`SELECT 1`;
     const pruneResult = await pruneOldLogs();
-    return { ...pruneResult };
+    return { heartbeat: 'ok', timestamp: new Date().toISOString(), ...pruneResult };
   } catch (error) {
     console.error('[DB Maintenance] Error:', error);
     throw error;

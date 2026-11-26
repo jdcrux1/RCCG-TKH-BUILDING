@@ -1,11 +1,16 @@
 export function sanitizePhoneNumber(phone: string): string {
-  const digits = phone.replace(/[\s\-\(\)]/g, '');
+  const cleaned = phone.trim().replace(/[\s\-\(\)]/g, '');
   
-  if (digits.startsWith('+234')) {
-    return '+234' + digits.slice(4);
+  if (cleaned.startsWith('+234')) {
+    return '+234' + cleaned.slice(4).replace(/^0+/, '');
   }
+  // Preserve valid non-Nigerian E.164 international phone numbers (e.g. +44, +1)
+  if (/^\+[1-9]\d{7,14}$/.test(cleaned)) {
+    return cleaned;
+  }
+  const digits = cleaned.replace(/\D/g, '');
   if (digits.startsWith('234')) {
-    return '+234' + digits.slice(3);
+    return '+234' + digits.slice(3).replace(/^0+/, '');
   }
   if (digits.startsWith('0')) {
     return '+234' + digits.slice(1);

@@ -23,7 +23,9 @@ export function checkRateLimit(key: string, maxRequests: number, windowMs: numbe
 }
 
 export function getClientKey(request: Request): string {
-  return request.headers.get('x-forwarded-for') || 
-         request.headers.get('x-real-ip') || 
-         'unknown';
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return request.headers.get('x-real-ip') || 'unknown';
 }

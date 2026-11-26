@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Lock, Key, ArrowRight, Loader2, ArrowLeft, Home } from 'lucide-react';
+import BankDetailsBanner from '@/components/BankDetailsBanner';
 import styles from './login.module.css';
 
 export default function UnifiedLogin() {
@@ -175,6 +176,9 @@ export default function UnifiedLogin() {
             <span className={styles.metricLabel}>Commitment</span>
           </div>
         </div>
+        <div style={{ marginTop: '3rem', width: '100%', maxWidth: '500px' }}>
+          <BankDetailsBanner />
+        </div>
       </div>
 
       <div className={styles.loginCard}>
@@ -235,6 +239,22 @@ export default function UnifiedLogin() {
             <button type="submit" className={styles.button} disabled={isBusy}>
               {isBusy ? <Loader2 className="animate-spin" /> : <>Access Dashboard <ArrowRight size={18} /></>}
             </button>
+
+            {role === 'DONOR' && (
+              <p style={{ fontSize: '0.82rem', color: '#9ca3af', textAlign: 'center', marginTop: '4px' }}>
+                Forgot your PIN or need help?{' '}
+                <a
+                  href={`https://wa.me/2348052039445?text=${encodeURIComponent(
+                    `Hello RCCG TKH Building Support, I need help resetting my donor login PIN for phone number ${identifier.trim()}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: '#10B981', textDecoration: 'underline', fontWeight: 600 }}
+                >
+                  Message Admin Support on WhatsApp
+                </a>
+              </p>
+            )}
             
             <button type="button" onClick={handleBack} className={styles.backBtn} disabled={isBusy}>
               <ArrowLeft size={16} /> Back

@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/maintenance",
+      "schedule": "0 4 */2 * *"
+    },
+    {
       "path": "/api/cron/campaign",
       "schedule": "0 22 * * 0"
     }

@@ -9,14 +9,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { username, password, role } = await request.json();
-  const hashed = await bcrypt.hash(password, 10);
+  try {
+    const { username, password, role } = await request.json();
+    if (!username || !password || !role) {
+      return NextResponse.json({ error: 'Username, password, and role are required' }, { status: 400 });
+    }
 
-  const staff = await prisma.staff.create({
-    data: { username, password: hashed, role },
-  });
+    const hashed = await bcrypt.hash(password, 10);
+    const staff = await prisma.staff.create({
+      data: { username: String(username).trim(), password: hashed, role },
+    });
 
-  await logAction('SuperAdmin', `Created ${role}`, staff.id, username);
-
-  return NextResponse.json(staff);
+    await logAction('SuperAdmin', `Created ${role}`, staff.id, username);
+    return NextResponse.json(staff);
+  } catch (error) {
+    console.error('[Sudo Create Staff Error]', error);
+    return NextResponse.json({ error: 'Failed to create staff account' }, { status: 500 });
+  }
 }

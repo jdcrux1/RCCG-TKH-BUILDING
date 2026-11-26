@@ -9,6 +9,7 @@ const ROLES = {
   VOLUNTEER: 'VOLUNTEER',
   LEAD_PASTOR: 'LEAD_PASTOR',
   COMMITTEE: 'COMMITTEE',
+  EXECUTIVE: 'EXECUTIVE',
   DONOR: 'DONOR',
 } as const;
 
@@ -29,6 +30,7 @@ const PUBLIC_API_ROUTES = [
   '/api/auth/donor-magic',
   '/api/auth/logout',
   '/api/cron/maintenance',
+  '/api/cron/campaign',
   '/api/sudo-refresh',
   '/api/pledge-request',
 ];
@@ -117,8 +119,14 @@ export default async function middleware(request: NextRequest) {
   if (path === '/login' && payload) {
     const role = payload.role;
     
-    if (role === ROLES.LEAD_PASTOR || role === ROLES.COMMITTEE || role === ROLES.VOLUNTEER) {
+    if (role === ROLES.LEAD_PASTOR || role === ROLES.COMMITTEE) {
       return NextResponse.redirect(new URL('/admin/dashboard', origin));
+    }
+    if (role === ROLES.VOLUNTEER) {
+      return NextResponse.redirect(new URL('/admin/onboard', origin));
+    }
+    if (role === ROLES.EXECUTIVE) {
+      return NextResponse.redirect(new URL('/executive', origin));
     }
     if (role === ROLES.DONOR) {
       return NextResponse.redirect(new URL('/dashboard', origin));
