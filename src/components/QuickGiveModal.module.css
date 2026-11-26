@@ -117,17 +117,17 @@
 }
 
 .bankName {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
-  color: #6B7280;
-  letter-spacing: 0.05em;
-  font-weight: 600;
+  color: #FCD34D;
+  letter-spacing: 0.06em;
+  font-weight: 700;
 }
 
 .accountName {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #E5E7EB;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #FFFFFF;
 }
 
 .numberStrip {
